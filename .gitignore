@@ -1,0 +1,38 @@
+# ========================
+# Secrets & Environment
+# ========================
+.env
+*.env
+docker-compose.override.yml
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+.ipynb_checkpoints/
+*.ipynb
+
+# ========================
+# ML Model & Data Files
+# ========================
+*.pkl
+*.csv
+*.parquet
+*.h5
+*.joblib
+
+# ========================
+# macOS
+# ========================
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ========================
+# Docker
+# ========================
+docker-compose.override.yml
