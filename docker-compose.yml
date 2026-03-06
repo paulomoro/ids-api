@@ -1,0 +1,54 @@
+services:
+
+  postgres:
+    image: postgres:17.2
+    container_name: ids-postgres
+    environment:
+      POSTGRES_DB: idsdb
+      POSTGRES_USER: omoropaul
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omoropaul -d idsdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  flask-ml:
+    build:
+      context: ./cicids_project
+    container_name: ids-flask-ml
+    ports:
+      - "5001:5001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/features')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  spring-api:
+    build:
+      context: ./ids-api
+    container_name: ids-spring-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/idsdb
+      SPRING_DATASOURCE_USERNAME: omoropaul
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      FLASK_SERVICE_URL: http://flask-ml:5001
+      JWT_SECRET: 3d2b1f8a9c4e7d6b5a3f2e1d9c8b7a6f5e4d3c2b1a9f8e7d6c5b4a3f2e1d9c8b
+      JWT_EXPIRATION: 86400000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flask-ml:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
