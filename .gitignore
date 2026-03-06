@@ -19,7 +19,6 @@ venv/
 # ========================
 # ML Model & Data Files
 # ========================
-*.pkl
 *.csv
 *.parquet
 *.h5
