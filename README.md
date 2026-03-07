@@ -116,6 +116,52 @@ Content-Type: application/json
 
 ---
 
+## 🧪 How to Test — Understanding the Features
+
+You don't need any special tools to test this API. Just send realistic network traffic values.
+
+### What the features mean
+
+| Feature | Description |
+|---------|-------------|
+| `Destination Port` | Port the traffic is going to (80=HTTP, 443=HTTPS, 22=SSH, 4444=attack) |
+| `Flow Duration` | How long the connection lasted (in microseconds) |
+| `Total Fwd Packets` | Packets sent FROM the source |
+| `Total Backward Packets` | Packets sent back in response |
+
+### Example — Normal web browsing
+```json
+{
+  "featureDict": {
+    "Destination Port": 443,
+    "Flow Duration": 2000,
+    "Total Fwd Packets": 10,
+    "Total Backward Packets": 8
+  }
+}
+```
+
+### Example — Suspicious/Attack traffic
+```json
+{
+  "featureDict": {
+    "Destination Port": 4444,
+    "Flow Duration": 999999,
+    "Total Fwd Packets": 1000,
+    "Total Backward Packets": 0
+  }
+}
+```
+
+> **Tip:** Only include features you know. All 78 features are optional — missing ones default to `0.0`. Get the full list of 78 features from the `/features` endpoint.
+
+### Real world usage
+In production, these features would come from network capture tools like:
+- **CICFlowMeter** — the same tool used to generate the CICIDS 2017 training dataset. It captures live network traffic and automatically outputs all 78 features your model expects.
+- **Wireshark** — captures raw packets which you can then extract features from.
+
+---
+
 ## 🧪 ML Service Endpoints
 
 ### Get all 78 feature names
